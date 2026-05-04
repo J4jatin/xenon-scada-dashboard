@@ -1,0 +1,104 @@
+.alarms {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.alarms__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.alarms__title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+
+.alarms__subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.alarms__filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  &--active {
+    background: var(--bg-elevated);
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+  }
+
+  &--critical.filter--active {
+    color: var(--accent-red);
+    border-color: var(--accent-red);
+    background: rgba(255, 77, 94, 0.1);
+  }
+
+  &--warning.filter--active {
+    color: var(--accent-amber);
+    border-color: var(--accent-amber);
+    background: rgba(255, 181, 46, 0.1);
+  }
+
+  &--info.filter--active {
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan);
+    background: rgba(0, 209, 255, 0.1);
+  }
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-left: 8px;
+
+  input { accent-color: var(--accent-cyan); }
+}
+
+.alarms__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.alarms__empty {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-muted);
+  font-size: 14px;
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-lg);
+}

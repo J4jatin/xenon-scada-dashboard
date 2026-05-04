@@ -1,0 +1,37 @@
+<section class="alarms">
+  <header class="alarms__header">
+    <div>
+      <h1 class="alarms__title">Alarm Management</h1>
+      <div class="alarms__subtitle">
+        {{ alarmService.criticalCount() }} critical · {{ alarmService.warningCount() }} warning · {{ alarmService.active().length }} active total
+      </div>
+    </div>
+
+    <div class="alarms__filters">
+      <button class="filter" [class.filter--active]="filter() === 'all'" (click)="setFilter('all')">All</button>
+      <button class="filter filter--critical" [class.filter--active]="filter() === 'critical'" (click)="setFilter('critical')">Critical</button>
+      <button class="filter filter--warning" [class.filter--active]="filter() === 'warning'" (click)="setFilter('warning')">Warning</button>
+      <button class="filter filter--info" [class.filter--active]="filter() === 'info'" (click)="setFilter('info')">Info</button>
+
+      <label class="check">
+        <input type="checkbox" [checked]="hideCleared()" (change)="toggleHideCleared()">
+        <span>Hide cleared</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="alarms__list">
+    @for (alarm of filtered(); track alarm.id) {
+      <app-alarm-row
+        [alarm]="alarm"
+        (ack)="onAck($event)"
+        (clear)="onClear($event)"
+      ></app-alarm-row>
+    } @empty {
+      <div class="alarms__empty">
+        <span class="status-dot running"></span>
+        No active alarms — everything looks good.
+      </div>
+    }
+  </div>
+</section>

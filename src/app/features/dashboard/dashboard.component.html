@@ -1,0 +1,75 @@
+<section class="dash">
+  <div class="dash__hero">
+    <div>
+      <h1 class="dash__title">Plant Operations Overview</h1>
+      <div class="dash__subtitle">Live status across all production lines · Streaming telemetry over WebSocket</div>
+    </div>
+    @if (alarmService.criticalCount() > 0) {
+      <a routerLink="/alarms" class="dash__alert">
+        <span class="status-dot fault"></span>
+        <strong>{{ alarmService.criticalCount() }} critical alarm{{ alarmService.criticalCount() === 1 ? '' : 's' }}</strong>
+        <span class="dash__alert-cta">Open alarm panel →</span>
+      </a>
+    }
+  </div>
+
+  <!-- Plant-wide KPIs -->
+  <div class="dash__kpis">
+    <app-gauge
+      [value]="machineService.summary().avgOee"
+      [max]="100"
+      label="Average OEE"
+      unit="%"
+      [warnAbove]="0"
+      [critAbove]="0"
+    ></app-gauge>
+
+    <div class="kpi-card">
+      <div class="kpi-card__label">Machines Running</div>
+      <div class="kpi-card__value">
+        <span class="big mono">{{ machineService.summary().running }}</span>
+        <span class="of">/ {{ machineService.summary().total }}</span>
+      </div>
+      <div class="kpi-card__bar">
+        <div class="kpi-card__bar-fill" [style.width.%]="(machineService.summary().running / machineService.summary().total) * 100"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-card--warn">
+      <div class="kpi-card__label">Faults / Warnings</div>
+      <div class="kpi-card__value">
+        <span class="big mono fault">{{ machineService.summary().faulted }}</span>
+        <span class="sep">·</span>
+        <span class="big mono warn">{{ machineService.summary().warning }}</span>
+      </div>
+      <div class="kpi-card__sub">Active alerts on the floor</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card__label">Parts Produced (Shift)</div>
+      <div class="kpi-card__value">
+        <span class="big mono">{{ machineService.summary().totalParts | number }}</span>
+      </div>
+      <div class="kpi-card__sub">Across all active machines</div>
+    </div>
+  </div>
+
+  @if (machineService.loading()) {
+    <div class="dash__loading">Loading machine roster from /api/machines …</div>
+  } @else {
+    <!-- Lines -->
+    @for (group of groupedByLine(); track group.line) {
+      <div class="line-section">
+        <div class="line-section__header">
+          <h2 class="line-section__title">{{ group.line }}</h2>
+          <span class="line-section__count">{{ group.machines.length }} machines</span>
+        </div>
+        <div class="tile-grid">
+          @for (m of group.machines; track m.id) {
+            <app-status-tile [machine]="m"></app-status-tile>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

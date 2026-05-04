@@ -1,0 +1,100 @@
+@if (machine(); as m) {
+  <div class="detail">
+    <a routerLink="/" class="back-link">← All machines</a>
+
+    <header class="detail__header">
+      <div>
+        <div class="detail__id mono">{{ m.id }}</div>
+        <h1 class="detail__name">{{ m.name }}</h1>
+        <div class="detail__line">{{ m.line }}</div>
+        <div class="detail__meta">
+          <span class="meta-pill">
+            <span class="status-dot" [ngClass]="m.status"></span>
+            {{ m.status | titlecase }}
+          </span>
+          <span class="meta-pill">{{ m.type }}</span>
+          <span class="meta-pill mono">{{ m.protocol }}</span>
+          <span class="meta-pill mono">FW {{ m.firmwareVersion }}</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl ctrl--start" [disabled]="isRunning" (click)="start()">▶ Start</button>
+        <button class="ctrl ctrl--stop" [disabled]="!isRunning" (click)="stop()">■ Stop</button>
+        <button class="ctrl ctrl--reset" (click)="reset()">↺ Reset</button>
+      </div>
+    </header>
+
+    <!-- Snapshot KPIs -->
+    <div class="detail__kpis">
+      <app-gauge
+        [value]="m.oee" [max]="100"
+        label="OEE" unit="%"
+      ></app-gauge>
+      <app-gauge
+        [value]="m.telemetry.temperature" [max]="100"
+        label="Temperature" unit="°C"
+        [warnAbove]="75" [critAbove]="85"
+      ></app-gauge>
+      <app-gauge
+        [value]="m.telemetry.vibration" [max]="50"
+        label="Vibration" unit="%"
+        [warnAbove]="20" [critAbove]="35"
+      ></app-gauge>
+      <div class="kpi-stack">
+        <div class="kpi-stack__row">
+          <span class="kpi-stack__label">Cycle time</span>
+          <span class="kpi-stack__value mono">{{ m.cycleTime | number:'1.1-1' }}<span class="unit">s</span></span>
+        </div>
+        <div class="kpi-stack__row">
+          <span class="kpi-stack__label">Parts produced</span>
+          <span class="kpi-stack__value mono">{{ m.partsProduced | number }}</span>
+        </div>
+        <div class="kpi-stack__row">
+          <span class="kpi-stack__label">Power draw</span>
+          <span class="kpi-stack__value mono">{{ m.telemetry.powerDraw | number:'1.1-1' }}<span class="unit">kW</span></span>
+        </div>
+        <div class="kpi-stack__row">
+          <span class="kpi-stack__label">Last update</span>
+          <span class="kpi-stack__value mono">{{ m.lastUpdated | date:'HH:mm:ss' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Real-time charts -->
+    <div class="detail__charts">
+      <app-live-chart
+        title="Temperature"
+        unit="°C"
+        [values]="temperatureSeries()"
+        color="#ff4d5e"
+      ></app-live-chart>
+      <app-live-chart
+        title="Pressure"
+        unit="bar"
+        [values]="pressureSeries()"
+        color="#9b6dff"
+      ></app-live-chart>
+      <app-live-chart
+        title="RPM"
+        unit="rpm"
+        [values]="rpmSeries()"
+        color="#00d1ff"
+      ></app-live-chart>
+      <app-live-chart
+        title="Power Draw"
+        unit="kW"
+        [values]="powerSeries()"
+        color="#ffb52e"
+      ></app-live-chart>
+      <app-live-chart
+        title="Vibration"
+        unit="%"
+        [values]="vibrationSeries()"
+        color="#2ee37a"
+      ></app-live-chart>
+    </div>
+  </div>
+} @else {
+  <div class="not-found">Machine not found.</div>
+}
